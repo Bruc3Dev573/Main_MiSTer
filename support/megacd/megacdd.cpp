@@ -1010,6 +1010,9 @@ int cdd_t::ReadCDDA(uint8_t *buf)
 
 	if (this->isData)
 	{
+		// Muted (pregap, pause, data): send silence. buf is not initialised by the
+		// caller, so returning without writing it played leftover stack bytes.
+		memset(buf, 0, this->audioLength);
 		return this->audioLength;
 	}
 
