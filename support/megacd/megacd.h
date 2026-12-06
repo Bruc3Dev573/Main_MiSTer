@@ -113,4 +113,7 @@ int mcd_can_send_data(uint8_t type);
 void mcd_fill_blanksave(uint8_t *buffer, uint32_t lba);
 int mcd_ss_presave(void* base, int slot);
 
+char is_megacd();
+
+
 #endif

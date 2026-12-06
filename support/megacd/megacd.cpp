@@ -723,3 +723,14 @@ proactive:
 	else forced_status_valid = 0;
 	has_command = !ctx_answer;
 }
+
+char is_megacd()
+{
+	static int is_megacd_type = 0;
+	if (!is_megacd_type && user_io_get_core_name(1)[0])
+	{
+		is_megacd_type = strcasecmp(user_io_get_core_name(1), "MEGACD") ? 2 : 1;
+		if (is_megacd_type == 1) core_poll = mcd_poll;
+	}
+	return (is_megacd_type == 1);
+}
