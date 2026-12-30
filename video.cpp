@@ -94,8 +94,14 @@ bool video_is_direct()
 	return cfg.direct_video && !(is_minimig() && minimig_rtg_hdmi);
 }
 
+static bool video_dv_scaler_custom()
+{
+	return cfg.direct_video && cfg.vga_scaler && strlen(cfg.video_conf);
+}
+
 static int video_vsync_adjust()
 {
+	if (video_dv_scaler_custom()) return cfg.vsync_adjust;
 	return cfg.direct_video ? 0 : cfg.vsync_adjust;
 }
 
@@ -2315,7 +2321,7 @@ static void video_set_mode(vmode_custom_t *v, double Fpix)
 	v_cur = *v;
 	vmode_custom_t v_fix = v_cur;
 	set_vrr_mode();
-	if (video_is_direct())
+	if (video_is_direct() && !video_dv_scaler_custom())
 	{
 		v_fix.item[2] = FB_DV_RBRD;
 		v_fix.item[4] = FB_DV_LBRD;
@@ -2707,7 +2713,7 @@ static void video_mode_load(bool keep_config = false)
 		hdmi_config_set_csc();
 	}
 
-	if (video_is_direct())
+	if (video_is_direct() && !video_dv_scaler_custom())
 	{
 		int mode = cfg.menu_pal ? 2 : 0;
 		if (cfg.forced_scandoubler) mode++;
@@ -3677,7 +3683,7 @@ void video_fb_enable(int enable, int n)
 				fb_num = n;
 
 				int xoff = 0, yoff = 0;
-				if (video_is_direct())
+				if (video_is_direct() && !video_dv_scaler_custom())
 				{
 					xoff = v_cur.item[4] - FB_DV_LBRD;
 					yoff = v_cur.item[8] - FB_DV_UBRD;
@@ -4477,7 +4483,7 @@ void video_cmd(char *cmd)
 			uint32_t addr = FB_ADDR + 4096;
 
 			int xoff = 0, yoff = 0;
-			if (video_is_direct())
+			if (video_is_direct() && !video_dv_scaler_custom())
 			{
 				xoff = v_cur.item[4] - FB_DV_LBRD;
 				yoff = v_cur.item[8] - FB_DV_UBRD;
