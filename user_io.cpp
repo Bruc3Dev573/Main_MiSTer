@@ -4099,9 +4099,11 @@ void user_io_kbd(uint16_t key, int press)
 	bool key_WinPrnScr = (key == KEY_SYSRQ && (get_key_mod() & (RGUI | LGUI)));
 	// Excluding scroll lock for PS/2 so Win+ScrLk can be used to change the emu mode.
 	bool key_AltWinScrLk = (key == KEY_SCROLLLOCK && (get_key_mod() & (LALT | RALT | RGUI | LGUI))) && !use_ps2ctl;
-	if (key_WinPrnScr || key_AltWinScrLk)
+	// Custom: plain P (no modifiers, core running, OSD closed) - raw screen shot
+	bool key_RawShot = (key == KEY_P && !(get_key_mod() & (LCTRL | LSHIFT | LALT | LGUI | RCTRL | RSHIFT | RALT | RGUI)) && !is_menu() && !user_io_osd_is_visible());
+	if (key_WinPrnScr || key_AltWinScrLk || key_RawShot)
 	{
-		int shift = (get_key_mod() & LSHIFT);
+		int shift = (get_key_mod() & LSHIFT) || key_RawShot;
 		if (press)
 		{
 			printf("print key pressed - do screen shot\n");
